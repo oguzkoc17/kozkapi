@@ -25,8 +25,8 @@ jobs:
       - name: Godot ve sablonlari indir
         run: |
           base=https://github.com/godotengine/godot/releases/download/${GODOT}-stable
-          curl -fsSL -o godot.zip $base/Godot_v${GODOT}-stable_linux.x86_64.zip
-          curl -fsSL -o templates.tpz $base/Godot_v${GODOT}-stable_export_templates.tpz
+          curl -fsSL -o godot.zip "$base/Godot_v${GODOT}-stable_linux.x86_64.zip"
+          curl -fsSL -o templates.tpz "$base/Godot_v${GODOT}-stable_export_templates.tpz"
           unzip -q godot.zip -d "$RUNNER_TEMP/godot"
           mv "$RUNNER_TEMP/godot/Godot_v${GODOT}-stable_linux.x86_64" "$RUNNER_TEMP/godot/godot"
           dest="$HOME/.local/share/godot/export_templates/${GODOT}.stable"
@@ -62,6 +62,7 @@ jobs:
           mkdir -p build
           godot --headless --path . --export-debug "Android" build/kozkapi.apk 2>&1 | tee export.log
           test -s build/kozkapi.apk
+          if grep -E -i "failed to export|error:|could not open" export.log; then exit 1; fi
 
       - uses: actions/upload-artifact@v4
         with:
@@ -72,7 +73,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "test-${GITHUB_RUN_NUMBER}" build/kozkapi.apk --target "$GITHUB_SHA" --title "Test APK ${GITHUB_RUN_NUMBER}" --notes "Test surumu" --prerelease
+          gh release create "test-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}" build/kozkapi.apk --target "$GITHUB_SHA" --title "Test APK ${GITHUB_RUN_NUMBER}" --notes "Test surumu" --prerelease
 
       - name: Kod hatasi kontrolu
         run: |
